@@ -87,6 +87,8 @@ firebase serve
 firebase deploy
 ```
 
+To check the dashboard, you can visit, Link after Deployment: https://smart-care-b9ed3.web.app/
+
 ---
 
 ## Team
