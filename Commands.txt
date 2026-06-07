@@ -1,0 +1,132 @@
+PS F:\ESD Lab and Project\ESD Project> firebase login
+i  The Firebase CLI’s MCP server feature can optionally make use of Gemini in Firebase. Learn more about Gemini in Firebase and how it uses your data: https://firebase.google.com/docs/gemini-in-firebase#how-gemini-in-firebase-uses-your-data
+✔ Enable Gemini in Firebase features? Yes
+
+i  Firebase optionally collects CLI and Emulator Suite usage and error reporting information to help improve our products. Data is collected in accordance with Google's privacy policy (https://policies.google.com/privacy) and is not used to identify you.
+✔ Allow Firebase to collect CLI and Emulator Suite usage and error reporting information? Yes
+
+i  To change your preferences at any time, run `firebase logout` and `firebase login` again.
+
+Visit this URL on this device to log in:
+https://accounts.google.com/o/oauth2/auth?client_id=563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com&scope=email%20openid%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloudplatformprojects.readonly%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Ffirebase%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform&response_type=code&state=499407452&redirect_uri=http%3A%2F%2Flocalhost%3A9005
+
+Waiting for authentication...
+
++  Success! Logged in as rayyanameer64@gmail.com
+PS F:\ESD Lab and Project\ESD Project> firebase init
+
+     ######## #### ########  ######## ########     ###     ######  ########
+     ##        ##  ##     ## ##       ##     ##  ##   ##  ##       ##
+     ######    ##  ########  ######   ########  #########  ######  ######
+     ##        ##  ##    ##  ##       ##     ## ##     ##       ## ##
+     ##       #### ##     ## ######## ########  ##     ##  ######  ########
+
+You're about to initialize a Firebase project in this directory:
+
+  F:\ESD Lab and Project\ESD Project
+
+✔ Are you ready to proceed? Yes
+✔ Which Firebase features do you want to set up for this directory? Press Space to select features, then Enter to confirm your choices. App Hosting: Set up deployments for full-stack web apps (supports server-side rendering), 
+Hosting: Set up deployments for static web apps, Storage: Configure a security rules file for Cloud Storage, Realtime Database: Configure a security rules file for Realtime Database and (optionally) provision default instance
+
+=== Project Setup
+
+First, let's associate this project directory with a Firebase project.
+You can create multiple project aliases by running firebase use --add, 
+
+✔ Please select an option: Use an existing project
+✔ Select a default Firebase project for this directory: smart-care-b9ed3 (Smart-Care)
+
+=== App Hosting Setup
+
+Error: Firebase App Hosting requires billing to be enabled on your project. To upgrade, visit the following URL: https://console.firebase.google.com/project/smart-care-b9ed3/usage/details
+PS F:\ESD Lab and Project\ESD Project> firebase init                                        
+                                                                                                                                                                                                                                     
+     ######## #### ########  ######## ########     ###     ######  ########
+     ##        ##  ##     ## ##       ##     ##  ##   ##  ##       ##
+     ######    ##  ########  ######   ########  #########  ######  ######
+     ##        ##  ##    ##  ##       ##     ## ##     ##       ## ##                                                                                                                                                                
+     ##       #### ##     ## ######## ########  ##     ##  ######  ########
+                                                                                                
+You're about to initialize a Firebase project in this directory:
+                                                                                               
+  F:\ESD Lab and Project\ESD Project
+                                           
+✔ Are you ready to proceed? Yes
+✔ Which Firebase features do you want to set up for this directory? Press Space to select features, then Enter to confirm your choices. Hosting: Set up deployments for static web apps, Realtime Database: Configure a security 
+rules file for Realtime Database and (optionally) provision default instance
+
+=== Project Setup
+
+First, let's associate this project directory with a Firebase project.
+You can create multiple project aliases by running firebase use --add, 
+
+i  Using project smart-care-b9ed3 (Smart-Care) .
+
+=== Hosting Setup                                                       
+                                                                              
+Your public directory is the folder (relative to your project directory) that
+will contain Hosting assets to be uploaded with firebase deploy. If you
+have a build process for your assets, use your build's output directory.
+                                       
+✔ What do you want to use as your public directory?  
+✔ Configure as a single-page app (rewrite all urls to /index.html)? Yes
+✔ Set up automatic builds and deploys with GitHub? Yes
+                                                                                                                                                                                                                                    
+i  Didn't detect a .git folder. Assuming F:\ESD Lab and Project\ESD Project is the project root.
+i  Authorizing with GitHub to upload your service account to a GitHub repository's secrets store.
+   
+Visit this URL on this device to log in:                                 
+https://github.com/login/oauth/authorize?client_id=89cf50f02ac6aaed3484&state=351464186&redirect_uri=http%3A%2F%2Flocalhost%3A9005&scope=read%3Auser%20repo%20public_repo
+   
+Waiting for authentication...                        
+                                                                                        
++  Success! Logged into GitHub as RajaRayyanAmeer
+                        
+✔ For which GitHub repository would you like to set up a GitHub workflow? (format: user/repository) RajaRayyanAmeer/ESD-Semester-Project
+
++  Created service account github-action-1261312439 with Firebase Hosting admin permissions.
++  Uploaded service account JSON to GitHub as secret FIREBASE_SERVICE_ACCOUNT_SMART_CARE_B9ED3.
+i  You can manage your secrets at https://github.com/RajaRayyanAmeer/ESD-Semester-Project/settings/secrets.
+
+✔ Set up the workflow to run a build script before every deploy? Yes
+✔ What script should be run before every deploy? 
+
++  Created workflow file F:\ESD Lab and Project\ESD Project\.github/workflows/firebase-hosting-pull-request.yml
+✔ Set up automatic deployment to your site's live channel when a PR is merged? Yes
+✔ What is the name of the GitHub branch associated with your site's live channel? main
+
++  Created workflow file F:\ESD Lab and Project\ESD Project\.github/workflows/firebase-hosting-merge.yml
+
+i  Action required: Visit this URL to revoke authorization for the Firebase CLI GitHub OAuth App:
+https://github.com/settings/connections/applications/89cf50f02ac6aaed3484
+i  Action required: Push any new workflow file(s) to your repo
++  Wrote  \index.html
+
+=== Database Setup
+
+Firebase Realtime Database Security Rules allow you to define how your data should be
+structured and when your data can be read from and written to.
+
+✔ What file should be used for Realtime Database Security Rules? database.rules.json
+i  database: ensuring required API firebasedatabase.googleapis.com is enabled...
+!  database: missing required API firebasedatabase.googleapis.com. Enabling now...
+
+✔ It seems like you haven’t initialized Realtime Database in your project yet. Do you want to set it up? Yes
+✔ Please choose the location for your default Realtime Database instance: asia-southeast1
+✔ Creating your default Realtime Database instance: smart-care-b9ed3-default-rtdb
+i  Downloaded the existing Realtime Database Security Rules of database smart-care-b9ed3-default-rtdb from the Firebase console
++  Wrote database.rules.json
+Future modifications to database.rules.json will update Realtime Database Security Rules when you run
+firebase deploy.
+
+=== Agent Skills Setup
+If you are using an AI coding agent, Firebase Agent Skills make it an expert at Firebase.
+✔ Would you like to install agent skills for Firebase? No
+
++  Wrote configuration info to firebase.json
++  Wrote project information to .firebaserc
++  Wrote .gitignore
+
++  Firebase initialization complete!
+PS F:\ESD Lab and Project\ESD Project> 

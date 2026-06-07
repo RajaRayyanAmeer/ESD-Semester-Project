@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SmartCare Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;600;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:       #080d12;
+    --surface:  #0d1520;
+    --border:   #1a2a3a;
+    --cyan:     #00e5ff;
+    --green:    #00ff88;
+    --red:      #ff2d55;
+    --yellow:   #ffd600;
+    --text:     #c8dce8;
+    --muted:    #4a6070;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,21,32,.9);
+    backdrop-filter: blur(8px);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    width: 36px; height: 36px;
+    border: 2px solid var(--cyan);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: 2px; color: #fff; }
+  h1 span { color: var(--cyan); }
+
+  #conn-status {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .75rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--muted);
+    color: var(--muted);
+    transition: all .3s;
+  }
+  #conn-status.live {
+    border-color: var(--green);
+    color: var(--green);
+    box-shadow: 0 0 12px rgba(0,255,136,.2);
+  }
+
+  main {
+    position: relative; z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 20px;
+  }
+
+  /* ── Fall Alert Banner ── */
+  #fall-alert {
+    grid-column: 1 / -1;
+    display: none;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 24px;
+    border-radius: 12px;
+    background: rgba(255,45,85,.12);
+    border: 1px solid var(--red);
+    animation: pulse-border 1s ease-in-out infinite;
+  }
+  #fall-alert.active { display: flex; }
+  @keyframes pulse-border {
+    0%,100% { box-shadow: 0 0 0 0 rgba(255,45,85,.4); }
+    50%      { box-shadow: 0 0 0 8px rgba(255,45,85,0); }
+  }
+  .alert-icon { font-size: 2rem; }
+  .alert-text h2 { color: var(--red); font-size: 1.1rem; font-weight: 800; letter-spacing: 1px; }
+  .alert-text p  { font-size: .85rem; color: #ff8099; margin-top: 2px; }
+  #fall-time { font-family: 'Share Tech Mono', monospace; font-size: .8rem; color: var(--muted); margin-left: auto; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .3s;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent, var(--cyan));
+    opacity: .6;
+  }
+  .card-label {
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  /* BPM Card */
+  #bpm-card { --accent: var(--cyan); }
+  .bpm-display {
+    display: flex; align-items: flex-end; gap: 8px;
+    margin: 8px 0 16px;
+  }
+  #bpm-value {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 4.5rem;
+    line-height: 1;
+    color: var(--cyan);
+    text-shadow: 0 0 20px rgba(0,229,255,.4);
+    transition: color .3s;
+  }
+  #bpm-value.warning { color: var(--yellow); text-shadow: 0 0 20px rgba(255,214,0,.4); }
+  #bpm-value.danger  { color: var(--red);    text-shadow: 0 0 20px rgba(255,45,85,.4); }
+  .bpm-unit { font-size: 1rem; color: var(--muted); padding-bottom: 12px; }
+  .bpm-status {
+    font-size: .8rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    display: inline-block;
+    background: rgba(0,255,136,.1);
+    color: var(--green);
+    border: 1px solid rgba(0,255,136,.3);
+  }
+  .bpm-status.warning { background: rgba(255,214,0,.1); color: var(--yellow); border-color: rgba(255,214,0,.3); }
+  .bpm-status.danger  { background: rgba(255,45,85,.1);  color: var(--red);    border-color: rgba(255,45,85,.3); }
+
+  /* Heartbeat line */
+  .beat-line {
+    display: flex; gap: 4px; align-items: center; margin-top: 16px; height: 32px;
+  }
+  .beat-bar {
+    width: 4px; border-radius: 2px;
+    background: var(--cyan);
+    opacity: .5;
+    transition: height .15s, opacity .15s;
+  }
+
+  /* Fall Status Card */
+  #fall-card { --accent: var(--green); }
+  #fall-card.alert-state { --accent: var(--red); border-color: rgba(255,45,85,.4); }
+
+  .status-indicator {
+    display: flex; align-items: center; gap: 12px; margin: 16px 0;
+  }
+  .indicator-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+    flex-shrink: 0;
+    transition: all .3s;
+  }
+  .indicator-dot.danger {
+    background: var(--red);
+    box-shadow: 0 0 12px var(--red);
+    animation: blink 1s step-start infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .status-label { font-size: 1.2rem; font-weight: 600; }
+
+  .fall-meta {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .75rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* LED Control Card */
+  #led-card {
+    --accent: var(--yellow);
+    grid-column: 1 / -1;
+  }
+  .led-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+  }
+  .led-info h3 { font-size: 1rem; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .led-info p  { font-size: .82rem; color: var(--muted); max-width: 380px; }
+
+  .toggle-wrap { display: flex; align-items: center; gap: 16px; }
+  .toggle-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .85rem;
+    color: var(--muted);
+    min-width: 36px;
+    text-align: right;
+    transition: color .2s;
+  }
+  .toggle-label.on { color: var(--yellow); }
+
+  .toggle {
+    width: 64px; height: 32px;
+    background: var(--border);
+    border-radius: 16px;
+    border: 2px solid var(--muted);
+    cursor: pointer;
+    position: relative;
+    transition: all .3s;
+    outline: none;
+    appearance: none; -webkit-appearance: none;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute; top: 3px; left: 3px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--muted);
+    transition: all .3s;
+  }
+  .toggle.on {
+    background: rgba(255,214,0,.15);
+    border-color: var(--yellow);
+    box-shadow: 0 0 16px rgba(255,214,0,.3);
+  }
+  .toggle.on::after {
+    transform: translateX(32px);
+    background: var(--yellow);
+    box-shadow: 0 0 8px var(--yellow);
+  }
+  .toggle:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* Timestamp */
+  #last-update {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .72rem;
+    color: var(--muted);
+    padding-top: 4px;
+  }
+
+  /* No-data overlay */
+  .no-data {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: .8rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  @media (max-width: 600px) {
+    main { grid-template-columns: 1fr; }
+    #led-card { grid-column: 1; }
+    #fall-alert { grid-column: 1; }
+    #last-update { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">❤</div>
+    <h1>SMART<span>CARE</span></h1>
+  </div>
+  <div id="conn-status">● CONNECTING</div>
+</header>
+
+<main>
+  <!-- Fall Alert Banner -->
+  <div id="fall-alert">
+    <div class="alert-icon">🚨</div>
+    <div class="alert-text">
+      <h2>FALL DETECTED</h2>
+      <p>Patient may need immediate assistance. Check on them now.</p>
+    </div>
+    <div id="fall-time">--:--:--</div>
+  </div>
+
+  <!-- BPM Card -->
+  <div class="card" id="bpm-card">
+    <div class="card-label">Heart Rate</div>
+    <div class="bpm-display">
+      <div id="bpm-value">--</div>
+      <div class="bpm-unit">BPM</div>
+    </div>
+    <span id="bpm-status" class="bpm-status">Waiting for data…</span>
+    <div class="beat-line" id="beat-line"></div>
+  </div>
+
+  <!-- Fall Status Card -->
+  <div class="card" id="fall-card">
+    <div class="card-label">Fall Detection</div>
+    <div class="status-indicator">
+      <div class="indicator-dot" id="fall-dot"></div>
+      <div class="status-label" id="fall-label">Monitoring…</div>
+    </div>
+    <div class="fall-meta" id="fall-meta">Waiting for hardware data</div>
+  </div>
+
+  <!-- LED Control Card -->
+  <div class="card" id="led-card">
+    <div class="led-inner">
+      <div class="led-info">
+        <h3>Remote Alert Trigger</h3>
+        <p>Toggle the RED LED on the SmartCare device. Use this to signal the patient or confirm you have received the alert.</p>
+      </div>
+      <div class="toggle-wrap">
+        <span class="toggle-label" id="toggle-label">OFF</span>
+        <button class="toggle" id="led-toggle"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="last-update">Last update: --</div>
+</main>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp }       from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+import { getDatabase, ref, onValue, set }
+                               from "https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyDGEDC52PT69mnmGQ1DyszfKGf6fabF3yI",
+  authDomain:        "smart-care-b9ed3.firebaseapp.com",
+  projectId:         "smart-care-b9ed3",
+  storageBucket:     "smart-care-b9ed3.firebasestorage.app",
+  messagingSenderId: "975233853965",
+  appId:             "1:975233853965:web:382ecb526758ef5ddcc344",
+  databaseURL:       "https://smart-care-b9ed3-default-rtdb.asia-southeast1.firebasedatabase.app"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getDatabase(app);
+
+// ── Elements ──────────────────────────────────────────────
+const connStatus  = document.getElementById('conn-status');
+const bpmValue    = document.getElementById('bpm-value');
+const bpmStatus   = document.getElementById('bpm-status');
+const fallAlert   = document.getElementById('fall-alert');
+const fallTime    = document.getElementById('fall-time');
+const fallCard    = document.getElementById('fall-card');
+const fallDot     = document.getElementById('fall-dot');
+const fallLabel   = document.getElementById('fall-label');
+const fallMeta    = document.getElementById('fall-meta');
+const ledToggle   = document.getElementById('led-toggle');
+const toggleLabel = document.getElementById('toggle-label');
+const lastUpdate  = document.getElementById('last-update');
+
+let ledState   = false;
+let connected  = false;
+
+// ── Beat Line ─────────────────────────────────────────────
+const beatLine = document.getElementById('beat-line');
+const BARS = 20;
+const barHeights = Array(BARS).fill(4);
+for (let i = 0; i < BARS; i++) {
+  const b = document.createElement('div');
+  b.className = 'beat-bar';
+  b.style.height = '4px';
+  beatLine.appendChild(b);
+}
+function animateBeat(bpm) {
+  barHeights.shift();
+  const h = bpm > 0 ? Math.min(32, 4 + (bpm / 200) * 28) : 4;
+  barHeights.push(h + (Math.random() * 6 - 3));
+  [...beatLine.children].forEach((b, i) => {
+    b.style.height = Math.max(4, barHeights[i]) + 'px';
+    b.style.opacity = 0.3 + (i / BARS) * 0.7;
+  });
+}
+
+// ── BPM Classification ────────────────────────────────────
+function classifyBPM(b) {
+  if (b === 0 || b === null) return { cls: '', label: 'Waiting for data…' };
+  if (b < 50)  return { cls: 'danger',  label: '⚠ Critically Low' };
+  if (b < 60)  return { cls: 'warning', label: '↓ Low' };
+  if (b <= 100) return { cls: '',       label: '✓ Normal' };
+  if (b <= 120) return { cls: 'warning', label: '↑ Elevated' };
+  return             { cls: 'danger',  label: '⚠ High' };
+}
+
+// ── Listen: heartrate ─────────────────────────────────────
+onValue(ref(db, '/smartcare/heartrate'), snap => {
+  connected = true;
+  connStatus.textContent = '● LIVE';
+  connStatus.classList.add('live');
+  //ledToggle.disabled = false;
+
+  const b = snap.val();
+  const { cls, label } = classifyBPM(b);
+
+  bpmValue.textContent = b !== null ? b : '--';
+  bpmValue.className   = cls;
+  bpmStatus.textContent = label;
+  bpmStatus.className   = 'bpm-status ' + cls;
+
+  if (b) animateBeat(b);
+  updateTimestamp();
+});
+
+// ── Listen: fall ──────────────────────────────────────────
+let fallDetectedTime = null;
+onValue(ref(db, '/smartcare/fall'), snap => {
+  const fell = snap.val() === true;
+
+  fallAlert.classList.toggle('active', fell);
+  fallCard.classList.toggle('alert-state', fell);
+  fallDot.classList.toggle('danger', fell);
+  fallLabel.textContent = fell ? 'FALL DETECTED' : 'No Fall Detected';
+  fallLabel.style.color = fell ? 'var(--red)' : 'var(--green)';
+
+  if (fell) {
+    if (!fallDetectedTime) {
+      fallDetectedTime = new Date();
+      fallTime.textContent = fallDetectedTime.toLocaleTimeString();
+      fallMeta.textContent = 'Alert triggered at ' + fallDetectedTime.toLocaleTimeString();
+    }
+  } else {
+    fallDetectedTime = null;
+    fallMeta.textContent = 'System actively monitoring for falls';
+    fallTime.textContent = '--:--:--';
+  }
+  updateTimestamp();
+});
+
+// ── Listen: led (sync across tabs) ───────────────────────
+onValue(ref(db, '/smartcare/led'), snap => {
+  ledState = snap.val() === true;
+  applyLEDUI(ledState);
+});
+
+function applyLEDUI(on) {
+  ledToggle.classList.toggle('on', on);
+  toggleLabel.textContent = on ? 'ON' : 'OFF';
+  toggleLabel.classList.toggle('on', on);
+}
+
+// ── LED Toggle Button ─────────────────────────────────────
+ledToggle.addEventListener('click', () => {
+  ledState = !ledState;
+  set(ref(db, '/smartcare/led'), ledState);
+});
+
+// ── Timestamp ────────────────────────────────────────────
+function updateTimestamp() {
+  lastUpdate.textContent = 'Last update: ' + new Date().toLocaleTimeString();
+}
+
+// Beat animation even when no new data (keeps it alive)
+setInterval(() => {
+  const b = parseInt(bpmValue.textContent) || 0;
+  if (b > 0) animateBeat(b);
+}, 800);
+</script>
+</body>
+</html>
